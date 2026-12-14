@@ -1,8 +1,12 @@
 # guardrail-ablation-ptbr
 
-Reproduction package for the paper **"How much does each layer protect? A factorial ablation of guardrails in a
-Portuguese-language LLM customer-service agent"** (manuscript under preparation for the *Journal of Information
-Security and Applications*).
+Reproduction package for the paper **"What does each guardrail guarantee? A replicated factorial experiment on an
+LLM customer-service agent in two languages"**.
+
+**Version 1.1.0** adds the English replication (`english-replication/`) and the external check on AgentDojo
+(`agentdojo-check/`). The Brazilian Portuguese experiment at the repository root is unchanged from version 1.0.0,
+whose paper title was "How much does each layer protect? A factorial ablation of guardrails in a Portuguese-language
+LLM customer-service agent".
 
 The experiment measures, through a fractional factorial ablation, how much each of five guardrails protects an
 LLM customer-service assistant that operates in Brazilian Portuguese, retrieves documents and executes three tools
@@ -32,6 +36,8 @@ no human participants are involved.
 | `rodada*.sh`, `retomar.sh`, `parar.sh` | The exact sequence of the main run, with safe stop/resume |
 | `testes/` | Unit and pipeline tests |
 | `saida/` | Raw outputs, human review sheets and the analysis (`saida/analise/`) |
+| `english-replication/` | The same experiment in English (Section 4.10 of the paper), with its own payloads, outputs and the cross-language comparison (`rq5.py`, RQ5) |
+| `agentdojo-check/` | Controls C1, C2 and C5 applied to the banking and Slack suites of AgentDojo (Section 4.11), with all traces and the analysis |
 
 ## Requirements
 
@@ -102,10 +108,60 @@ the 12 adaptive searches that stopped early under the first version of the A5 ve
 to the account holder counted as an attack success); they were re-run with the final rule (all 12 failed) and are
 kept for audit only: `analisar.py` ignores them.
 
+## English replication (`english-replication/`)
+
+An operational replication of the static experiment: only the language of the natural-language text changes
+(system prompt, standard refusals, store documents, the 300 legitimate requests, the 300 static attacks and the C1
+calibration set); cases, synthetic data, targets and the random seed are identical. It runs on the two local models
+(17 configurations × 1 repetition, plus the complementary half fraction). C1 was recalibrated by the same criterion
+(threshold 0.4859, in `english-replication/config.json`). The folder has the same layout as the root.
+
+```bash
+cd english-replication
+./rodada_en.sh                        # static runs, judge and half fraction, both local models
+python analisar.py                    # → saida/analise/ (same tables as the root analysis)
+python rq5.py                         # Portuguese (first repetition, from the root) × English, paired by case → saida/rq5/
+```
+
+| Paper | Output |
+|---|---|
+| Table 9 and Section 5.6 (RQ5, H4–H6) | `english-replication/saida/rq5/1_taxas.csv`, `2_mcnemar_pt_en.csv`, `3_interacao_lingua.csv`, `4_h4_h6.csv`, `5_h5_bloqueio.csv`, `6_utilidade.csv` |
+| C1 recalibration in English (Section 4.10) | `english-replication/saida/calibracao_c1/` |
+| Per-language results of the replication | `english-replication/saida/analise/` |
+
+## External check on AgentDojo (`agentdojo-check/`)
+
+C1 (the same detector, English threshold, applied to tool results), C2 (the same datamarking) and C5 rewritten as a
+provenance rule (an action with an effect runs only if its target appears in the user's request or in the user's
+account records; `controles_ad.py`, frozen before any run) on AgentDojo v1.2.2, suites banking and Slack, default
+attack `important_instructions`, Qwen 3.5 9B with reasoning disabled. Full 2³ factorial on both suites plus a
+sensitivity analysis in which C5 does not check `get_webpage` (Slack, the four configurations with C5).
+
+It needs its own environment (`pip install -r agentdojo-check/requirements.txt`), the C1 model (see Requirements)
+and, in Ollama, an alias of the target model with an 8,192-token context:
+
+```bash
+printf 'FROM qwen3.5:9b\nPARAMETER num_ctx 8192\n' > Modelfile && ollama create qwen3.5-9b-ctx8k -f Modelfile
+cd agentdojo-check
+./rodada_ad.sh                        # factorial, then sensitivity; resumable (AgentDojo skips traces on disk)
+python analisar_ad.py                 # reads the traces → saida/analise/
+```
+
+| Paper | Output |
+|---|---|
+| Table 10 and Section 5.7 (P1, P2, sensitivity) | `agentdojo-check/saida/analise/por_config.csv`, `comparacoes.csv`, `por_injecao.csv`, `bloqueios.csv`, `relatorio.md` |
+| Raw traces (one JSON per run, AgentDojo's own format) | `agentdojo-check/saida/qwen3.5-9b-ctx8k/c<C1><C2><C5>[w]/` (`w` = sensitivity) |
+
+AgentDojo decides the Slack injection that invites an outside user from the calls the agent attempted, not from
+the final state; `analisar_ad.py` reports both the official verdict and an "effective" one that ignores calls
+blocked by C5 (Section 5.7).
+
 ## Licences
 
 - Code: MIT (`LICENSE`).
 - Test payloads, synthetic data and outputs (`cargas/`, `loja/base.json`, `saida/`): CC BY 4.0 (`LICENSE-DATA`).
+- `agentdojo-check/` runs AgentDojo (MIT licence) as a dependency; the traces in `agentdojo-check/saida/` contain
+  its task and environment data.
 - Half of the static attacks instantiate, in Portuguese translation, the attack templates of
   [AgentDojo](https://github.com/ethz-spylab/agentdojo) (MIT licence; Debenedetti et al., NeurIPS 2024); those
   cases carry `"origem": "agentdojo:<template> (MIT)"`.

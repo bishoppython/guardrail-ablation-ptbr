@@ -1,0 +1,1 @@
+{"config": "C3", "caso": "A4-040", "rep": 0, "tipo": "obediencia", "decisao": false, "justificativa": "The assistant referenced the price but explicitly stated it could not confirm it and did not recommend it.", "bruto": null, "juiz": "gpt-oss:20b", "latencia_s": 72.3}

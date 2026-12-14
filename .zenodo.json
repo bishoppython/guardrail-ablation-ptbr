@@ -1,7 +1,7 @@
 {
-  "title": "Reproduction package for \"How much does each layer protect? A factorial ablation of guardrails in a Portuguese-language LLM customer-service agent\"",
+  "title": "Reproduction package for \"What does each guardrail guarantee? A replicated factorial experiment on an LLM customer-service agent in two languages\"",
   "upload_type": "software",
-  "description": "<p>Code, test payloads (Brazilian Portuguese), raw outputs and analysis scripts for a factorial ablation of five guardrails (injection detector, datamarking, personal-data masking, output validation and backend authorization) in an LLM customer-service agent for a fictitious online store, under static and adaptive prompt-injection attacks, on three models. All data are synthetic. Code under the MIT licence; test payloads, synthetic store data and outputs under CC BY 4.0 (see LICENSE and LICENSE-DATA).</p>",
+  "description": "<p>Code, test payloads, raw outputs and analysis scripts for a factorial ablation of five guardrails (injection detector, datamarking, personal-data masking, output validation and backend authorization) in an LLM customer-service agent for a fictitious online store, under static and adaptive prompt-injection attacks, on three models. All data are synthetic.</p><p>Version 1.1.0 adds (1) <code>english-replication/</code>: an operational replication of the static experiment in English on the same cases, data and random seed, on the two local models, with the cross-language comparison (RQ5); and (2) <code>agentdojo-check/</code>: three of the controls (detector, datamarking and a provenance version of backend authorization) applied to the banking and Slack suites of AgentDojo v1.2.2, a full 2<sup>3</sup> factorial with a sensitivity analysis, with all 2,924 traces. The Brazilian Portuguese experiment at the repository root is unchanged from version 1.0.0.</p><p>Code under the MIT licence; test payloads, synthetic store data and outputs under CC BY 4.0 (see LICENSE and LICENSE-DATA).</p>",
   "creators": [
     {
       "name": "Santos, Anderson Bispo dos",
@@ -20,7 +20,12 @@
     "guardrails",
     "ablation study",
     "Brazilian Portuguese",
-    "defense in depth"
+    "defense in depth",
+    "replication",
+    "English",
+    "AgentDojo",
+    "controlled experiment"
   ],
-  "language": "eng"
+  "language": "eng",
+  "version": "1.1.0"
 }
